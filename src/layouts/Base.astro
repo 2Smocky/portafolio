@@ -2,6 +2,8 @@
 import '@fontsource-variable/mona-sans/standard.css';
 import monaUrl from '@fontsource-variable/mona-sans/files/mona-sans-latin-standard-normal.woff2?url';
 import '../styles/global.css';
+import Analytics from '@vercel/analytics/astro';
+import SpeedInsights from '@vercel/speed-insights/astro';
 import type { Content, Lang } from '../content/types';
 import { profile } from '../content/profile';
 
@@ -58,5 +60,7 @@ const person = { '@context': 'https://schema.org', '@type': 'Person', name: prof
     <slot />
     {!plain && <div class="curtain" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>}
     {!plain && <script>import '../scripts/main.ts';</script>}
+    <Analytics />
+    <SpeedInsights />
   </body>
 </html>
