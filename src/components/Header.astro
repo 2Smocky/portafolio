@@ -1,0 +1,30 @@
+---
+import { Moon, Sun } from '@lucide/astro';
+import type { Content, Lang } from '../content/types';
+import { profile } from '../content/profile';
+interface Props { t: Content; lang: Lang }
+const { t, lang } = Astro.props;
+const links = [['#sobre-mi', t.nav.about], ['#servicios', t.nav.services], ['#proyectos', t.nav.work], ['#contacto', t.nav.contact]];
+const other = lang === 'es' ? { href: '/en/', code: 'en' } : { href: '/', code: 'es' };
+---
+<a class="skip" href="#contenido">{t.ui.skip}</a>
+<header class="header" data-header>
+  <a class="wordmark" href="#inicio" translate="no">{profile.name}</a>
+  <nav class="nav" aria-label={t.ui.menu}>
+    {links.map(([href, label]) => <a href={href}>{label}</a>)}
+  </nav>
+  <div class="controls">
+    <a class="control" href={other.href} hreflang={other.code} lang={other.code} title={t.ui.otherLangLabel} data-lang-link>{t.ui.otherLang}<span class="sr">, {t.ui.otherLangLabel}</span></a>
+    <button class="control" type="button" data-theme-toggle data-to-dark={t.ui.toDark} data-to-light={t.ui.toLight} aria-label={t.ui.toDark}>
+      <Moon class="moon" size={20} stroke-width={1.75} aria-hidden="true" />
+      <Sun class="sun" size={20} stroke-width={1.75} aria-hidden="true" />
+    </button>
+    <button class="control menu-open" type="button" popovertarget="menu">{t.ui.menu}</button>
+  </div>
+</header>
+<div class="menu" id="menu" popover>
+  <button class="control" type="button" popovertarget="menu" popovertargetaction="hide">{t.ui.close}</button>
+  <nav aria-label={t.ui.menu}>
+    {links.map(([href, label]) => <a href={href}>{label}</a>)}
+  </nav>
+</div>

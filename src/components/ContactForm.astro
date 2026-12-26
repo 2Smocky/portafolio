@@ -1,0 +1,50 @@
+---
+import { X } from '@lucide/astro';
+import type { Content, Lang } from '../content/types';
+import { areas, stages, timelines } from '../content/contact-options';
+interface Props { t: Content['contact']; lang: Lang }
+const { t, lang } = Astro.props;
+const n = lang === 'es' ? 0 : 1;
+const f = t.form;
+const categories = Object.fromEntries(areas.map((a) => [a.label[0], a.categories.map((c) => [c[0], c[n]])]));
+---
+<dialog class="drawer" id="contactar" aria-labelledby="contactar-titulo" data-drawer>
+  <div class="drawer-head">
+    <h2 id="contactar-titulo">{f.title}</h2>
+    <button class="drawer-close" type="button" aria-label={f.close} data-close><X size={22} aria-hidden="true" /></button>
+  </div>
+  <form class="form" action="/api/contact" method="post" enctype="multipart/form-data" data-contact data-sending={f.sending} data-error={f.error}>
+    <div class="form-fields">
+      <fieldset>
+        <legend>{f.project}</legend>
+        <label><span>{f.area}</span>
+          <select name="area" required data-area><option value="">{f.choose}</option>{areas.map((a) => <option value={a.label[0]}>{a.label[n]}</option>)}</select></label>
+        <label><span>{f.category}</span>
+          <select name="category" required data-category={JSON.stringify(categories)} data-choose={f.choose}><option value="">{f.areaFirst}</option></select></label>
+        <label><span>{f.stage}</span>
+          <select name="stage" required><option value="">{f.choose}</option>{stages.map((o) => <option value={o[0]}>{o[n]}</option>)}</select></label>
+        <label><span>{f.timeline}</span>
+          <select name="timeline" required><option value="">{f.choose}</option>{timelines.map((o) => <option value={o[0]}>{o[n]}</option>)}</select></label>
+        <label class="full"><span>{f.message}</span><small id="ayuda-mensaje">{f.messageHint}</small>
+          <textarea name="message" rows="6" required minlength="20" maxlength="4000" aria-describedby="ayuda-mensaje"></textarea></label>
+        <label><span>{f.budget} <i>{f.optional}</i></span><input name="budget" type="text" maxlength="80" autocomplete="off" /></label>
+        <label><span>{f.link} <i>{f.optional}</i></span><input name="link" type="text" inputmode="url" maxlength="300" autocomplete="off" autocapitalize="none" spellcheck="false" /></label>
+      </fieldset>
+      <fieldset>
+        <legend>{f.you}</legend>
+        <label><span>{f.name}</span><input name="name" type="text" autocomplete="name" required maxlength="80" /></label>
+        <label><span>{f.company} <i>{f.optional}</i></span><input name="company" type="text" autocomplete="organization" maxlength="100" /></label>
+        <label><span>{f.email}</span><input name="email" type="email" autocomplete="email" spellcheck="false" required maxlength="160" /></label>
+        <label><span>{f.phone} <i>{f.optional}</i></span><input name="phone" type="tel" autocomplete="tel" maxlength="40" /></label>
+      </fieldset>
+      <label class="trap" aria-hidden="true">Website<input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
+      <input type="hidden" name="language" value={lang === 'es' ? 'Español' : 'Inglés'} />
+    </div>
+    <div class="form-end">
+      <p class="form-status" role="alert" data-status></p>
+      <button class="btn btn-solid" type="submit">{f.send}</button>
+      <small>{f.privacy}</small>
+    </div>
+  </form>
+  <div class="form-done" tabindex="-1" data-done hidden><strong>{f.doneTitle}</strong><p>{f.doneBody}</p><button class="btn" type="button" data-close>{f.close}</button></div>
+</dialog>

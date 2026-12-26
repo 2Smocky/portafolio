@@ -1,0 +1,26 @@
+---
+import { profile } from '../content/profile';
+import { techs } from '../content/tech';
+interface Props { heading: string }
+// Tres copias seguidas: el carrusel avanza el ancho de una y vuelve a empezar sin salto.
+const copies = [0, 1, 2];
+---
+<section class="tech" aria-label={Astro.props.heading} data-tech>
+  <div class="tech-track" translate="no">
+    {copies.map((copy) => (
+      <ul aria-hidden={copy > 0 ? 'true' : undefined}>
+        {profile.tech.map((name) => {
+          const tech = techs[name];
+          return (
+            <li>
+              <button type="button" tabindex={copy > 0 ? -1 : undefined} data-symbols={JSON.stringify(tech?.symbols ?? [name])} style={tech && `--brand:${tech.icon.hex === '000000' ? 'var(--fg)' : `#${tech.icon.hex}`}`}>
+                {tech && <svg viewBox="0 0 24 24" width="26" height="26" {...(tech.icon.stroke ? { fill: 'none', stroke: 'currentColor', 'stroke-width': 1.7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } : { fill: 'currentColor' })} aria-hidden="true"><path d={tech.icon.path} /></svg>}
+                <span class={profile.techConfirmed ? undefined : 'pending'}>{name}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    ))}
+  </div>
+</section>

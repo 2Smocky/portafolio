@@ -1,0 +1,37 @@
+---
+import { ArrowUpRight } from '@lucide/astro';
+import type { Content } from '../content/types';
+import T from './T.astro';
+interface Props { t: Content }
+const { t } = Astro.props;
+const w = t.work;
+---
+<section class="work wrap" id="proyectos">
+  <h2>{w.heading}</h2>
+  <div class="deck" data-deck>
+    {w.items.map((p) => (
+      <article class="project">
+        <div class="project-inner">
+          <div class="project-text">
+            <h3><T text={p.title} /></h3>
+            <p><T text={p.summary} /></p>
+            <dl>
+              <div><dt>{w.role}</dt><dd><T text={p.role} /></dd></div>
+              <div><dt>{w.stack}</dt><dd><T text={p.stack} /></dd></div>
+              <div><dt>{w.year}</dt><dd><T text={p.year} /></dd></div>
+            </dl>
+            {(p.live || p.code) && (
+              <div class="actions">
+                {p.live && <a class="btn btn-solid" href={p.live}>{w.live}<ArrowUpRight size={19} aria-hidden="true" /></a>}
+                {p.code && <a class="btn" href={p.code}>{w.code}</a>}
+              </div>
+            )}
+          </div>
+          <figure class="project-media">
+            <div class="media-frame"><img src={p.image.src} alt={p.image.alt} width={p.image.width} height={p.image.height} loading="lazy" /></div>
+          </figure>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>

@@ -1,0 +1,22 @@
+---
+import { AppWindow, Workflow, Database, CloudUpload } from '@lucide/astro';
+import type { Content } from '../content/types';
+interface Props { t: Content }
+const { t } = Astro.props;
+const icons = { screen: AppWindow, api: Workflow, data: Database, cloud: CloudUpload };
+---
+<section class="services wrap" id="servicios">
+  <h2>{t.services.heading}</h2>
+  <ul data-spotlight>
+    {t.services.items.map((s) => {
+      const Icon = icons[s.icon];
+      return (
+        <li class="card">
+          <Icon size={40} stroke-width={1.25} aria-hidden="true" />
+          <h3>{s.title}</h3>
+          <p>{s.text}</p>
+        </li>
+      );
+    })}
+  </ul>
+</section>

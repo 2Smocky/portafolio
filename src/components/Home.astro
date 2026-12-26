@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from './Header.astro';
+import Hero from './Hero.astro';
+import Tech from './Tech.astro';
+import Services from './Services.astro';
+import Work from './Work.astro';
+import ContactForm from './ContactForm.astro';
+import T from './T.astro';
+import { es } from '../content/es';
+import { en } from '../content/en';
+import { profile, isPending } from '../content/profile';
+import type { Lang } from '../content/types';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = lang === 'es' ? es : en;
+---
+<Base t={t} lang={lang}>
+  <Header t={t} lang={lang} />
+  <main id="contenido" tabindex="-1">
+    <Hero t={t} lang={lang} />
+    <Tech heading={t.tech.heading} />
+
+    <section class="about wrap" id="sobre-mi">
+      <div class="about-side">
+        <h2>{t.about.heading}</h2>
+        <img src={profile.photo.src} width={profile.photo.width} height={profile.photo.height} alt={t.about.photoAlt} loading="lazy" />
+      </div>
+      <div>
+        <p class="statement" data-words>{t.about.statement}</p>
+        <p class="about-body"><T text={t.about.body} /></p>
+        <dl>
+          {t.about.facts.map((f) => <div><dt>{f.label}</dt><dd><T text={f.value} /></dd></div>)}
+        </dl>
+      </div>
+    </section>
+
+    <Services t={t} />
+    <Work t={t} />
+
+    {t.quotes.items.length > 0 && (
+      <section class="quotes wrap" id="testimonios">
+        <h2>{t.quotes.heading}</h2>
+        {t.quotes.items.map((q) => (
+          <figure class="card"><blockquote>{q.text}</blockquote><figcaption><b>{q.name}</b>, {q.role}</figcaption></figure>
+        ))}
+      </section>
+    )}
+  </main>
+
+  <footer id="contacto">
+    <div class="contact">
+      <h2>{t.contact.heading}</h2>
+      <p>{t.contact.body}</p>
+      <button class="btn btn-solid" type="button" aria-haspopup="dialog" data-open-contact>{t.contact.open}</button>
+    </div>
+    <div class="colophon wrap">
+      <span translate="no">© {new Date().getFullYear()} {profile.name}</span>
+      <ul>
+        {profile.links.map((l) => <li>{isPending(l.url) ? <span class="pending">{l.label}</span> : <a href={l.url} rel="me">{l.label}</a>}</li>)}
+      </ul>
+    </div>
+  </footer>
+  <ContactForm t={t.contact} lang={lang} />
+</Base>

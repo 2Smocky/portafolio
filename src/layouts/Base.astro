@@ -1,0 +1,62 @@
+---
+import '@fontsource-variable/mona-sans/standard.css';
+import monaUrl from '@fontsource-variable/mona-sans/files/mona-sans-latin-standard-normal.woff2?url';
+import '../styles/global.css';
+import type { Content, Lang } from '../content/types';
+import { profile } from '../content/profile';
+
+/** `plain`: página suelta, sin animaciones y fuera de los buscadores (404). */
+interface Props { t: Pick<Content, 'meta'>; lang: Lang; plain?: boolean }
+const { t, lang, plain } = Astro.props;
+const url = (path: string) => (Astro.site ? new URL(path, Astro.site).href : undefined);
+const person = { '@context': 'https://schema.org', '@type': 'Person', name: profile.fullName, alternateName: profile.name, jobTitle: lang === 'es' ? 'Desarrollador full stack' : 'Full stack developer', address: { '@type': 'PostalAddress', addressLocality: 'Bogotá', addressCountry: 'CO' }, image: url(profile.photo.src), sameAs: profile.links.map((l) => l.url), url: url('/') };
+---
+<!doctype html>
+<html lang={lang} data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{t.meta.title}</title>
+    <meta name="description" content={t.meta.description} />
+    <meta property="og:title" content={t.meta.title} />
+    <meta property="og:description" content={t.meta.description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={lang === 'es' ? 'es_CO' : 'en_US'} />
+    <meta property="og:locale:alternate" content={lang === 'es' ? 'en_US' : 'es_CO'} />
+    <meta property="og:site_name" content={profile.fullName} />
+    <meta name="theme-color" content="#ECECE9" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" as="font" type="font/woff2" href={monaUrl} crossorigin />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {plain && <meta name="robots" content="noindex" />}
+    {!plain && url('/') && (
+      <>
+        <meta property="og:url" content={url(lang === 'es' ? '/' : '/en/')} />
+        <meta property="og:image" content={url(`/compartir-${lang}.jpg`)} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={t.meta.title} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <link rel="canonical" href={url(lang === 'es' ? '/' : '/en/')} />
+        <link rel="alternate" hreflang="es" href={url('/')} />
+        <link rel="alternate" hreflang="en" href={url('/en/')} />
+        <link rel="alternate" hreflang="x-default" href={url('/')} />
+      </>
+    )}
+    {!plain && <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />}
+    <script is:inline>
+      (() => {
+        let saved = null;
+        try { saved = localStorage.getItem('theme'); } catch {}
+        const theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme;
+        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#090B0C' : '#ECECE9';
+      })();
+    </script>
+  </head>
+  <body>
+    <slot />
+    {!plain && <div class="curtain" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>}
+    {!plain && <script>import '../scripts/main.ts';</script>}
+  </body>
+</html>

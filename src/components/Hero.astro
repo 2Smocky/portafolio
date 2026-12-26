@@ -1,0 +1,25 @@
+---
+import { ArrowUpRight } from '@lucide/astro';
+import type { Content, Lang } from '../content/types';
+import { profile } from '../content/profile';
+interface Props { t: Content; lang: Lang }
+const { t, lang } = Astro.props;
+const { portrait } = profile;
+const words = t.hero.title.split(' ');
+---
+<section class="hero" id="inicio" data-hero>
+  <div class="hero-text">
+    <h1>{words.map((w, i) => <>{i > 0 && ' '}<span class="word"><span style={`--i:${i}`}>{w}</span></span></>)}</h1>
+    <p>{t.hero.intro}</p>
+    <div class="actions">
+      <a class="btn btn-solid" href="#proyectos">{t.hero.primary}<ArrowUpRight size={19} stroke-width={2} aria-hidden="true" /></a>
+      {profile.cv
+        ? <a class="btn" href={profile.cv[lang]} download>{t.hero.cv}</a>
+        : <a class="hero-link" href="#contacto">{t.hero.talk}</a>}
+    </div>
+  </div>
+  <div class="portrait" style={`--src:url(${portrait.src});--ratio:${portrait.width}/${portrait.height}`}>
+    <img src={portrait.src} width={portrait.width} height={portrait.height} alt={t.hero.portraitAlt} fetchpriority="high" />
+    <span class="portrait-light" aria-hidden="true"></span>
+  </div>
+</section>
